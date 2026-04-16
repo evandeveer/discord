@@ -1,0 +1,72 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Messagerie{% endblock %}
+
+{% block body %}
+    <style>
+        .chat-layout { display: grid; grid-template-columns: 260px 1fr; gap: 20px; }
+        .card { background: #fff; border-radius: 8px; padding: 12px; border: 1px solid #ddd; }
+        .messages { max-height: 500px; overflow: auto; }
+        .message-item { padding: 8px; border-bottom: 1px solid #eee; }
+        .message-item:last-child { border-bottom: none; }
+        .meta { font-size: 12px; color: #777; margin-bottom: 4px; }
+    </style>
+
+    <div class="chat-layout">
+        <aside class="card">
+            <h3>Topics</h3>
+            <ul>
+                <li>
+                    <a href="{{ path('app_chat') }}">
+                        {% if selectedTopic is null %}<strong>Tous les topics</strong>{% else %}Tous les topics{% endif %}
+                    </a>
+                </li>
+                {% for topic in topics %}
+                    <li>
+                        <a href="{{ path('app_chat', {topic: topic.id}) }}">
+                            {% if selectedTopic and selectedTopic.id == topic.id %}
+                                <strong>{{ topic.title }}</strong>
+                            {% else %}
+                                {{ topic.title }}
+                            {% endif %}
+                        </a>
+                    </li>
+                {% else %}
+                    <li>Aucun topic</li>
+                {% endfor %}
+            </ul>
+            <a href="{{ path('app_topic_index') }}">Gerer les topics</a>
+        </aside>
+
+        <section class="card">
+            <h2>
+                Messages postes
+                {% if selectedTopic %}
+                    - {{ selectedTopic.title }}
+                {% endif %}
+            </h2>
+            <div class="messages">
+                {% for msg in messages %}
+                    <div class="message-item">
+                        <div class="meta">
+                            {{ msg.author.userIdentifier }} | {{ msg.topic.title }} | {{ msg.createdAt|date('d/m/Y H:i') }}
+                        </div>
+                        <div>{{ msg.content|nl2br }}</div>
+                    </div>
+                {% else %}
+                    <p>Aucun message pour le moment.</p>
+                {% endfor %}
+            </div>
+
+            <h3>Ajouter un message</h3>
+            {% if selectedTopic %}
+                {{ form_start(messageForm) }}
+                    {{ form_row(messageForm.content) }}
+                    <button type="submit">Publier dans {{ selectedTopic.title }}</button>
+                {{ form_end(messageForm) }}
+            {% else %}
+                <p>Choisis un topic a gauche pour pouvoir publier un message.</p>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

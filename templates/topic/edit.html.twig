@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier Topic{% endblock %}
+
+{% block body %}
+    <div class="card" style="max-width:420px;">
+        <h1>Modifier le topic</h1>
+        {{ form_start(topicForm) }}
+            {{ form_row(topicForm.title) }}
+            <button type="submit">Enregistrer</button>
+        {{ form_end(topicForm) }}
+        <a href="{{ path('app_topic_index') }}">Retour</a>
+    </div>
+{% endblock %}

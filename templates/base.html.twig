@@ -1,24 +1,47 @@
 <!DOCTYPE html>
 <html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
-
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
-
-        {% set frankenphpHotReload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
-        {% if frankenphpHotReload %}
-        <meta name="frankenphp-hot-reload:url" content="{{ frankenphpHotReload }}">
-        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
-        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Mini Messenger{% endblock %}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f5f6f7; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 16px; }
+        .topbar { background: #23272a; color: #fff; padding: 12px 16px; }
+        .topbar a { color: #fff; margin-right: 12px; text-decoration: none; }
+        .flash { padding: 8px 12px; border-radius: 6px; margin: 10px 0; }
+        .flash-success { background: #d9f2e6; color: #15613c; }
+        .flash-error { background: #fbe3e3; color: #8a1f1f; }
+        .card { background: #fff; border-radius: 8px; padding: 12px; border: 1px solid #ddd; }
+        input, textarea, select, button { width: 100%; padding: 8px; margin-top: 4px; margin-bottom: 10px; box-sizing: border-box; }
+        button { cursor: pointer; }
+    </style>
+    {% block stylesheets %}{% endblock %}
+    {% block javascripts %}
+        {% block importmap %}{{ importmap('app') }}{% endblock %}
+    {% endblock %}
+</head>
+<body>
+<div class="topbar">
+    <div class="container">
+        {% if app.user %}
+            Connecte en tant que {{ app.user.userIdentifier }} |
+            <a href="{{ path('app_chat') }}">Messages</a>
+            <a href="{{ path('app_topic_index') }}">Topics</a>
+            <a href="{{ path('app_logout') }}">Logout</a>
+        {% else %}
+            <a href="{{ path('app_login') }}">Login</a>
+            <a href="{{ path('app_register') }}">Register</a>
         {% endif %}
-    </head>
-    <body>
-        {% block body %}{% endblock %}
-    </body>
+    </div>
+</div>
+<div class="container">
+    {% for message in app.flashes('success') %}
+        <div class="flash flash-success">{{ message }}</div>
+    {% endfor %}
+    {% for message in app.flashes('error') %}
+        <div class="flash flash-error">{{ message }}</div>
+    {% endfor %}
+    {% block body %}{% endblock %}
+</div>
+</body>
 </html>
